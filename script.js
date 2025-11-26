@@ -29,6 +29,7 @@ async function fetchData() {
         ]);
         allProducts = await prodRes.json();
         const categories = await catRes.json();
+
         renderCategories(categories);
         renderLatestArrivals();
         renderFilters(categories);
@@ -40,32 +41,30 @@ async function fetchData() {
 }
 
 function renderCategories(categories) {
-    const top4 = categories.slice(0, 4);  
+    const top4 = categories.slice(0, 4);
     const categoryImages = {
-        "electronics": "https://images.unsplash.com/photo-1602837385569-08ac19ec83af?q=80&w=626&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Computer Components
-        "jewelery": "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Gold Chain
-        "men's clothing": "https://images.unsplash.com/photo-1611312449545-94176309c857?q=80&w=656&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Blue Sweater
-        "women's clothing": "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" // Clothes Rack
+        "electronics": "https://images.unsplash.com/photo-1602837385569-08ac19ec83af?q=80&w=626&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", 
+        "jewelery": "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "men's clothing": "https://images.unsplash.com/photo-1611312449545-94176309c857?q=80&w=656&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "women's clothing": "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
     };
     catGrid.innerHTML = top4.map((cat, i) => {
         const bgImage = categoryImages[cat] || "https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=800";
         const safeCat = cat.replace(/'/g, "\\'");
+
         return `
         <div class="group cursor-pointer rounded-[2rem] overflow-hidden relative h-96 flex items-end p-8 bg-beige transition-all duration-700 ease-out hover:shadow-2xl hover:-translate-y-2" onclick="filterByCat('${safeCat}')">
             <img src="${bgImage}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110" alt="${cat}">
-            
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-90"></div>
-            
             <div class="relative z-10 w-full text-center">
                  <h3 class="font-display font-bold text-3xl capitalize text-white tracking-wide drop-shadow-md">${cat}</h3>
-                 </div>
+            </div>
         </div>
     `}).join('');
 }
 
 function renderLatestArrivals() {
     const picks = [allProducts[5], allProducts[1], allProducts[2]];
-    
     arrivalGrid.innerHTML = picks.map((p, index) => {
         const isMiddle = index === 1;
         const containerClass = isMiddle 
@@ -85,6 +84,7 @@ function renderLatestArrivals() {
         `;
     }).join('');
 }
+
 
 function renderFilters(categories) {
     const allCategories = ['all', ...categories];
@@ -134,6 +134,19 @@ function renderProducts() {
     `).join('');
 }
 
+function getStars(rating) {
+    let starsHTML = '';
+    const roundedRating = Math.round(rating);
+    for (let i = 1; i <= 5; i++) {
+        if (i <= roundedRating) {
+            starsHTML += '<i class="fa-solid fa-star"></i>';
+        } else {
+            starsHTML += '<i class="fa-solid fa-star text-gray-300"></i>';
+        }
+    }
+    return starsHTML;
+}
+
 // Events
 function setupEvents() {
     const handleSearch = (e) => {
@@ -157,7 +170,6 @@ function setupEvents() {
     }
     document.getElementById('close-modal').onclick = closeModal;
     document.getElementById('modal-backdrop').onclick = closeModal;
-    
     document.getElementById('add-to-cart-modal').onclick = () => {
         cartCount++;
         const cartBadge = document.getElementById('cart-count');
@@ -195,6 +207,10 @@ function openModal(id) {
     document.getElementById('modal-cat').innerText = p.category;
     document.getElementById('modal-price').innerText = `$${p.price}`;
     document.getElementById('modal-desc').innerText = p.description;
+    const starContainer = document.getElementById('modal-stars');
+    if(starContainer) {
+        starContainer.innerHTML = getStars(p.rating.rate);
+    }
     modal.classList.remove('hidden');
     setTimeout(() => {
         modal.classList.add('opacity-100');
